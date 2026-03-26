@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Interactive Truth-Confidence Quadrant Map for preservice teacher education. Practice knowledge construction and misconception identification.">
+  <title>Truth-Confidence Quadrant Map — Knowledge Construction Practice</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- ===== WELCOME SCREEN ===== -->
+  <div id="welcome-screen">
+    <div class="welcome-card">
+      <h1>Truth-Confidence Quadrant Map</h1>
+      <h2>Practice identifying misconceptions and classifying knowledge claims using an epistemological framework
+        grounded in cognitive psychology.</h2>
+
+      <div class="quadrant-preview">
+        <div class="qp qp-lt-hc">
+          <div class="qp-title">⚠️ Low Truth / High Confidence</div>
+          <div class="qp-desc">Misconceptions, fabrications, and ideologically held beliefs — false claims held with
+            strong conviction.</div>
+        </div>
+        <div class="qp qp-ht-hc">
+          <div class="qp-title">✅ High Truth / High Confidence</div>
+          <div class="qp-desc">Facts, sound judgments, and evidence-aligned beliefs — accurate claims supported by
+            evidence.</div>
+        </div>
+        <div class="qp qp-lt-lc">
+          <div class="qp-title">❓ Low Truth / Low Confidence</div>
+          <div class="qp-desc">Guesses, rumors, and speculation — inaccurate claims held with little conviction.</div>
+        </div>
+        <div class="qp qp-ht-lc">
+          <div class="qp-title">🔍 High Truth / Low Confidence</div>
+          <div class="qp-desc">Genuine skepticism, tentative hypotheses, and provisional understanding — accurate but
+            uncertainly held.</div>
+        </div>
+      </div>
+
+      <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; margin-top: 1rem;">
+        <strong>How it works:</strong> For each statement, you'll make two placements on the quadrant —
+        first predicting where your <em>future students</em> would place it, then classifying where it
+        <em>actually belongs</em> based on evidence. You'll receive research-based feedback after each item.
+      </p>
+
+      <button id="btn-start" class="btn-primary">Begin Activity →</button>
+    </div>
+  </div>
+
+  <!-- ===== ACTIVITY SCREEN ===== -->
+  <div id="activity-screen">
+    <div class="app-header">
+      <div class="app-title">Truth-Confidence Quadrant</div>
+      <div class="stats-bar">
+        <div class="stat">
+          <div class="stat-value" id="stat-completed">0</div>
+          <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="stat-accuracy">—</div>
+          <div class="stat-label">Accuracy</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <button id="btn-finish-early" class="btn-finish-early" style="display:none;">Finish & Review Language →</button>
+      </div>
+    </div>
+
+    <div class="main-layout">
+      <!-- Sidebar: Instructions + Statement Bank -->
+      <div class="sidebar">
+        <div class="instructions-box">
+          <strong>📋 Instructions</strong>
+          <ol>
+            <li>Choose a subject, then select a statement card.</li>
+            <li><strong>Phase 1:</strong> Click the quadrant where you think your <em>students</em> would place this
+              claim.</li>
+            <li><strong>Phase 2:</strong> Click where this claim <em>actually</em> belongs based on evidence.</li>
+            <li>Review feedback, then continue to the next statement.</li>
+          </ol>
+        </div>
+        <div class="sidebar-section-title">Statements</div>
+        <div class="domain-tabs">
+          <button class="domain-tab active" data-domain="all">All</button>
+          <button class="domain-tab" data-domain="science">Science</button>
+          <button class="domain-tab" data-domain="math">Math</button>
+          <button class="domain-tab" data-domain="ela">ELA</button>
+          <button class="domain-tab" data-domain="social-studies">Soc. St.</button>
+          <button class="domain-tab" data-domain="music">Music</button>
+          <button class="domain-tab" data-domain="pe">PE</button>
+        </div>
+        <button id="btn-custom-stmt" class="btn-custom-stmt">+ Create Custom Statement</button>
+        <div id="statement-list" class="statement-list"></div>
+      </div>
+
+      <!-- Center: Quadrant Canvas -->
+      <div class="canvas-area">
+        <div class="phase-indicator">
+          <div class="phase-label" id="phase-label">Getting Started</div>
+          <div class="phase-instruction" id="phase-instruction">Select a statement card from the left, then click on
+            the quadrant.</div>
+        </div>
+
+        <div class="quadrant-container">
+          <div class="axis-label axis-y">Confidence / Epistemic Justification (Low → High)</div>
+          <div id="quadrant-canvas" class="quadrant-canvas">
+            <div class="quadrant-bg q-tl"></div>
+            <div class="quadrant-bg q-tr"></div>
+            <div class="quadrant-bg q-bl"></div>
+            <div class="quadrant-bg q-br"></div>
+            <div class="quadrant-divider-v"></div>
+            <div class="quadrant-divider-h"></div>
+            <div class="quadrant-label ql-tl">Low Truth /<br>High Confidence</div>
+            <div class="quadrant-label ql-tr">High Truth /<br>High Confidence</div>
+            <div class="quadrant-label ql-bl">Low Truth /<br>Low Confidence</div>
+            <div class="quadrant-label ql-br">High Truth /<br>Low Confidence</div>
+          </div>
+          <!-- Tooltip is OUTSIDE canvas so it doesn't clip -->
+          <div id="ref-tooltip" class="ref-tooltip"></div>
+          <div class="axis-label axis-x">Objective Veracity (False → True)</div>
+        </div>
+      </div>
+
+      <!-- Right: Legend / Conventions Panel -->
+      <div class="legend-panel">
+        <div>
+          <div class="legend-section-title">Quadrant Conventions</div>
+          <div class="legend-quadrants">
+            <div class="legend-quadrant-item lq-lt-hc">
+              <div class="lq-title">⚠️ Low Truth / High Confidence</div>
+              <div class="lq-desc">Claims that are false but held with strong conviction. Includes misconceptions,
+                fabrications, and ideological beliefs.</div>
+            </div>
+            <div class="legend-quadrant-item lq-ht-hc">
+              <div class="lq-title">✅ High Truth / High Confidence</div>
+              <div class="lq-desc">Accurate claims supported by evidence and held with justified certainty. Facts, sound
+                judgments, and evidence-aligned beliefs.</div>
+            </div>
+            <div class="legend-quadrant-item lq-lt-lc">
+              <div class="lq-title">❓ Low Truth / Low Confidence</div>
+              <div class="lq-desc">Inaccurate claims held with little conviction. Guesses, rumors, and idle speculation.
+              </div>
+            </div>
+            <div class="legend-quadrant-item lq-ht-lc">
+              <div class="lq-title">🔍 High Truth / Low Confidence</div>
+              <div class="lq-desc">Accurate but uncertainly held claims. Genuine skepticism, tentative hypotheses, and
+                provisional understanding.</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="legend-section-title">Reference Concepts</div>
+          <div class="legend-concepts" id="legend-concepts"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FEEDBACK OVERLAY ===== -->
+  <div id="feedback-overlay" class="feedback-overlay">
+    <div class="feedback-card">
+      <div class="feedback-header">
+        <div id="accuracy-badge" class="accuracy-badge correct">✓</div>
+        <div>
+          <div id="feedback-title" class="feedback-title">Correct!</div>
+          <span id="feedback-category" class="feedback-category">Misconception</span>
+        </div>
+      </div>
+
+      <div id="feedback-statement" class="feedback-statement"></div>
+
+      <div class="placement-comparison">
+        <div class="placement-item">
+          <div class="pi-label">Your Student Prediction</div>
+          <div class="pi-value" id="pi-prediction" style="color: var(--accent-blue);">—</div>
+        </div>
+        <div class="placement-item">
+          <div class="pi-label">Your Classification</div>
+          <div class="pi-value" id="pi-classification" style="color: var(--accent-purple);">—</div>
+        </div>
+        <div class="placement-item">
+          <div class="pi-label">Correct Answer</div>
+          <div class="pi-value" id="pi-correct" style="color: var(--accent-green);">—</div>
+        </div>
+      </div>
+
+      <div id="feedback-explanation" class="feedback-explanation"></div>
+
+      <div id="cc-section" class="cc-conditions" style="display:none;">
+        <h4>Conceptual Change Conditions (Posner et al., 1982)</h4>
+        <ul>
+          <li><strong>Dissatisfaction:</strong> The learner must become dissatisfied with their current conception.</li>
+          <li><strong>Intelligibility:</strong> The new conception must be understandable and coherent.</li>
+          <li><strong>Plausibility:</strong> The new conception must seem reasonable and consistent with other
+            knowledge.</li>
+          <li><strong>Fruitfulness:</strong> The new conception must offer explanatory or predictive power.</li>
+        </ul>
+      </div>
+
+      <div id="feedback-citation" class="feedback-citation"></div>
+
+      <button id="btn-next" class="btn-next">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ===== LANGUAGE LAB SCREEN ===== -->
+  <div id="language-screen">
+    <div class="app-header">
+      <div class="app-title">🗣️ Epistemic Language Lab</div>
+      <div class="stats-bar">
+        <div class="stat">
+          <div class="stat-value" id="lang-completed">0</div>
+          <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="lang-accuracy">—</div>
+          <div class="stat-label">Accuracy</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="lang-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lang-layout">
+      <!-- Left: Context & Phrase -->
+      <div class="lang-context-panel">
+        <div class="lang-intro-box">
+          <strong>🎯 How We Talk About Knowledge</strong>
+          <p>The language we use reveals how confident we are and how true a claim is. Match each phrase to the correct
+            quadrant by considering what the language signals about truth and confidence.</p>
+        </div>
+
+        <div class="lang-phrase-card" id="lang-phrase-card">
+          <div class="lang-phrase-number" id="lang-phrase-number">1 of 10</div>
+          <div class="lang-phrase-text" id="lang-phrase-text">"I know for a fact that…"</div>
+          <div class="lang-scenario" id="lang-scenario">A teacher says: 'I know for a fact that water is composed of
+            hydrogen and oxygen.'</div>
+        </div>
+
+        <div class="lang-quadrant-choices" id="lang-quadrant-choices">
+          <button class="lang-choice" data-quadrant="LT-HC">
+            <span class="lang-choice-icon">⚠️</span>
+            <span class="lang-choice-label">Low Truth<br>High Confidence</span>
+          </button>
+          <button class="lang-choice" data-quadrant="HT-HC">
+            <span class="lang-choice-icon">✅</span>
+            <span class="lang-choice-label">High Truth<br>High Confidence</span>
+          </button>
+          <button class="lang-choice" data-quadrant="LT-LC">
+            <span class="lang-choice-icon">❓</span>
+            <span class="lang-choice-label">Low Truth<br>Low Confidence</span>
+          </button>
+          <button class="lang-choice" data-quadrant="HT-LC">
+            <span class="lang-choice-icon">🔍</span>
+            <span class="lang-choice-label">High Truth<br>Low Confidence</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Feedback area -->
+      <div class="lang-feedback-panel" id="lang-feedback-panel">
+        <div class="lang-feedback-placeholder">
+          <div class="lang-feedback-icon">💬</div>
+          <p>Select a quadrant to see feedback on how the language maps to epistemic categories.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== LANGUAGE LAB FEEDBACK OVERLAY ===== -->
+  <div id="lang-feedback-overlay" class="feedback-overlay">
+    <div class="feedback-card">
+      <div class="feedback-header">
+        <div id="lang-accuracy-badge" class="accuracy-badge correct">✓</div>
+        <div>
+          <div id="lang-feedback-title" class="feedback-title">Correct!</div>
+        </div>
+      </div>
+
+      <div id="lang-feedback-phrase" class="feedback-statement"></div>
+
+      <div class="placement-comparison" style="grid-template-columns: 1fr 1fr;">
+        <div class="placement-item">
+          <div class="pi-label">Your Answer</div>
+          <div class="pi-value" id="lang-your-answer" style="color: var(--accent-blue);">—</div>
+        </div>
+        <div class="placement-item">
+          <div class="pi-label">Correct Quadrant</div>
+          <div class="pi-value" id="lang-correct-answer" style="color: var(--accent-green);">—</div>
+        </div>
+      </div>
+
+      <div id="lang-feedback-explanation" class="feedback-explanation"></div>
+
+      <div class="lang-appropriate-box" id="lang-appropriate-box">
+        <strong>When is this language appropriate?</strong>
+        <p id="lang-appropriate-text"></p>
+      </div>
+
+      <button id="btn-lang-next" class="btn-next">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ===== CUSTOM STATEMENT MODAL ===== -->
+  <div id="custom-stmt-modal" class="feedback-overlay">
+    <div class="feedback-card" style="max-width: 400px;">
+      <div class="feedback-header">
+        <div class="accuracy-badge" style="background:var(--bg-glass); color:var(--accent-blue);">+</div>
+        <div>
+          <div class="feedback-title">Create Custom Statement</div>
+          <span class="feedback-category">Your Own Example</span>
+        </div>
+      </div>
+      
+      <div style="margin: 1rem 0;">
+        <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 5px;">Statement Text:</label>
+        <textarea id="custom-stmt-text" rows="3" placeholder="e.g., Sharks are mammals." style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-strong); font-family: 'Inter', sans-serif; resize: vertical;"></textarea>
+      </div>
+
+      <div style="margin: 1rem 0;">
+        <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 5px;">Subject Domain:</label>
+        <select id="custom-stmt-domain" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-strong); font-family: 'Inter', sans-serif;">
+          <option value="science">Science</option>
+          <option value="math">Math</option>
+          <option value="ela">ELA</option>
+          <option value="social-studies">Social Studies</option>
+          <option value="music">Music</option>
+          <option value="pe">PE / Health</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 1.5rem;">
+        <button id="btn-cancel-custom" style="flex: 1; padding: 10px; background: transparent; border: 1px solid var(--border-strong); border-radius: 8px; cursor: pointer; font-weight: 600;">Cancel</button>
+        <button id="btn-save-custom" style="flex: 2; padding: 10px; background: var(--accent-blue); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Add Statement</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SUMMARY SCREEN ===== -->
+  <div id="summary-screen">
+    <div class="summary-header">
+      <h1>Session Complete</h1>
+      <p style="color: var(--text-secondary); margin-top: 0.5rem;">Here's your performance summary</p>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <h3>Classification Accuracy</h3>
+        <div id="overall-score" class="big-score">—</div>
+        <div id="overall-label" class="score-label"></div>
+      </div>
+
+      <div class="summary-card">
+        <h3>Epistemic Awareness</h3>
+        <div id="awareness-score" class="big-score">—</div>
+        <div id="awareness-label" class="score-label"></div>
+      </div>
+
+      <div class="summary-card">
+        <h3>Language Lab Accuracy</h3>
+        <div id="lang-lab-score" class="big-score">—</div>
+        <div id="lang-lab-label" class="score-label"></div>
+      </div>
+
+      <div class="summary-card">
+        <h3>Accuracy by Domain</h3>
+        <div id="domain-breakdown" class="domain-breakdown"></div>
+      </div>
+
+      <div class="summary-card">
+        <h3>Accuracy by Quadrant</h3>
+        <div id="quadrant-breakdown" class="quadrant-breakdown"></div>
+      </div>
+    </div>
+
+    <button id="btn-restart" class="btn-restart">Start Over →</button>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
